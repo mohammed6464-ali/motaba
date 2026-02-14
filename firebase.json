@@ -1,0 +1,52 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "asia-east1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "motaba-3ee50",
+          "appId": "1:15731250404:android:91cbd8478dcded30a788f1",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "motaba-3ee50",
+          "appId": "1:15731250404:ios:a195d6ce6c27930da788f1",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "motaba-3ee50",
+          "configurations": {
+            "android": "1:15731250404:android:91cbd8478dcded30a788f1",
+            "ios": "1:15731250404:ios:a195d6ce6c27930da788f1",
+            "web": "1:15731250404:web:526ab2d454a6e345a788f1"
+          }
+        }
+      }
+    }
+  }
+}

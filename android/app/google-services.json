@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "15731250404",
+    "project_id": "motaba-3ee50",
+    "storage_bucket": "motaba-3ee50.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:15731250404:android:91cbd8478dcded30a788f1",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_motaba"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACkbykAKzziufBYCMBBq0N64uM7r6EMNc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
