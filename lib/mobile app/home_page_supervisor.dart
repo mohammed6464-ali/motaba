@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_application_motaba/mobile%20app/sign_in_page.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -162,7 +163,6 @@ Future<void> _loadStudents() async {
     loadingStudents = false;
   });
 }
-
 Future<void> _loadViolations() async {
 
   final snap = await FirebaseFirestore.instance
@@ -658,33 +658,66 @@ Future<void> _confirmAction() async {
                 ),
               ),
               onPressed: () async {
-                final pdf = pw.Document();
+  final pdf = pw.Document();
 
-                pdf.addPage(
-                  pw.Page(
-                    pageFormat: PdfPageFormat.a4,
-                    build: (pw.Context context) {
-                      return pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Text("تقرير الطالب", style: pw.TextStyle(fontSize: 20)),
-                          pw.SizedBox(height: 12),
-                          pw.Text("الاسم: ${student["name"]}"),
-                          pw.Text("الرقم الجامعي: ${student["id"]}"),
-                          pw.SizedBox(height: 10),
-                          pw.Text("المخالفات: ${student["violations"]}"),
-                          pw.Text("المكافآت: ${student["rewards"]}"),
-                          pw.Text("إجمالي النقاط: ${student["points"]}"),
-                        ],
-                      );
-                    },
-                  ),
-                );
+  // 🔥 تحميل الخط العربي
+  final fontData =
+      await rootBundle.load("assets/fonts/Tajawal-Regular.ttf");
+  final ttf = pw.Font.ttf(fontData);
 
-                await Printing.layoutPdf(
-                  onLayout: (format) async => pdf.save(),
-                );
-              },
+  pdf.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      textDirection: pw.TextDirection.rtl,
+      build: (pw.Context context) {
+        return pw.Directionality(
+          textDirection: pw.TextDirection.rtl,
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+
+              pw.Text(
+                "تقرير الطالب",
+                style: pw.TextStyle(
+                  font: ttf,
+                  fontSize: 22,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+
+              pw.SizedBox(height: 20),
+
+              pw.Text("الاسم: ${student["name"]}",
+                  style: pw.TextStyle(font: ttf)),
+
+              pw.Text("الرقم الجامعي: ${student["id"]}",
+                  style: pw.TextStyle(font: ttf)),
+
+              pw.SizedBox(height: 15),
+
+              pw.Text("المخالفات: ${student["violations"]}",
+                  style: pw.TextStyle(font: ttf)),
+
+              pw.Text("المكافآت: ${student["rewards"]}",
+                  style: pw.TextStyle(font: ttf)),
+
+              pw.Text("إجمالي النقاط: ${student["points"]}",
+                  style: pw.TextStyle(
+                    font: ttf,
+                    fontWeight: pw.FontWeight.bold,
+                  )),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  await Printing.layoutPdf(
+    onLayout: (format) async => pdf.save(),
+  );
+},
+
               icon: const Icon(Icons.picture_as_pdf),
               label: const Text(
                 "تصدير تقرير PDF",
@@ -771,30 +804,141 @@ Future<void> _confirmAction() async {
   }
 
   // ================= SETTINGS =================
+void _showSettings(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
 
-  void _showSettings(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return ListTile(
-          leading: const Icon(Icons.logout),
-          title: const Text(
-            "تسجيل الخروج",
-            style: TextStyle(fontFamily: "Tajawal"),
+            // 🔐 تغيير كلمة المرور
+            ListTile(
+              leading: const Icon(Icons.lock_reset, color: Color(0xFF1D4ED8)),
+              title: const Text(
+                "تغيير كلمة المرور",
+                style: TextStyle(fontFamily: "Tajawal"),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _showResetPasswordDialog(context);
+              },
+            ),
+
+            const Divider(),
+
+            // 🚪 تسجيل خروج
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.red),
+              title: const Text(
+                "تسجيل الخروج",
+                style: TextStyle(fontFamily: "Tajawal"),
+              ),
+              onTap: () async {
+                await FirebaseAuth.instance.signOut();
+
+                if (!mounted) return;
+
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
+                );
+              },
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+void _showResetPasswordDialog(BuildContext context) {
+
+  final emailController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (_) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        title: const Text(
+          "تغيير كلمة المرور",
+          style: TextStyle(fontFamily: "Tajawal"),
+        ),
+        content: TextField(
+          controller: emailController,
+          decoration: const InputDecoration(
+            hintText: "أدخل بريدك الإلكتروني",
+            prefixIcon: Icon(Icons.email_outlined),
           ),
-          onTap: () async {
-            await FirebaseAuth.instance.signOut();
+        ),
+        actions: [
 
-            if (!mounted) return;
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              "إلغاء",
+              style: TextStyle(fontFamily: "Tajawal"),
+            ),
+          ),
 
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const LoginScreen()),
-              (route) => false,
-            );
-          },
-        );
-      },
-    );
-  }
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1D4ED8),
+            ),
+            onPressed: () async {
+
+              final email = emailController.text.trim();
+
+              if (email.isEmpty) return;
+
+              try {
+                await FirebaseAuth.instance
+                    .sendPasswordResetEmail(email: email);
+
+                Navigator.pop(context);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      "تم إرسال رابط تغيير كلمة المرور إلى بريدك الإلكتروني",
+                      style: TextStyle(fontFamily: "Tajawal"),
+                    ),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      "حدث خطأ أثناء إرسال الرابط",
+                      style: TextStyle(fontFamily: "Tajawal"),
+                    ),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            },
+            child: const Text(
+              "إرسال الرابط",
+              style: TextStyle(
+                fontFamily: "Tajawal",
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
 }

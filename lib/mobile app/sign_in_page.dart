@@ -157,11 +157,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   _buildInput(
                     controller: idController,
                     hint: userType == "student"
-                        ? "الرقم الجامعي"
-                        : "رقم الجوال",
+                        ? "الرقم الأكاديمي"
+                        : "رقم الهوية",
                     icon: userType == "student"
                         ? Icons.school_outlined
-                        : Icons.phone_outlined,
+                        : Icons.numbers_rounded,
                   ),
 
                   const SizedBox(height: 18),

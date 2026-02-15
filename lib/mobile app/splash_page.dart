@@ -17,9 +17,9 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
 
   // 🔥 متغيرات جاهزة تتربط بعدين بلوحة التحكم
-  String appName = "متابعة";
+  String appName = "متابعة سلوك";
   //String subTitle = "نظام إدارة السلوك";
-  String copyrightText = "جميع الحقوق محفوظة";
+  String copyrightText = "Developed by DR.Saad ";
 
   String logoPath = "assets/img/image1.png";
 
@@ -88,29 +88,34 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-
-                  Container(
-                    width: logoSize,
-                    height: logoSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Image.asset(
-                        logoPath,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
+Container(
+  padding: const EdgeInsets.symmetric(
+    horizontal: 35,
+    vertical: 25,
+  ),
+  decoration: BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(25),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.red.withOpacity(0.08),
+        blurRadius: 25,
+        offset: const Offset(0, 12),
+      ),
+    ],
+  ),
+  child: const Text(
+    "IBS",
+    textAlign: TextAlign.center,
+    style: TextStyle(
+      fontFamily: "Tajawal",
+      fontSize: 32,
+      fontWeight: FontWeight.bold,
+      color: Color(0xFFD32F2F), // 🔴 أحمر أنيق
+      letterSpacing: 1.5,
+    ),
+  ),
+),
 
                   const SizedBox(height: 30),
 
@@ -159,7 +164,8 @@ class _SplashScreenState extends State<SplashScreen>
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: "Tajawal",
-                    fontSize: 13,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                     color: Colors.black45,
                   ),
                 ),

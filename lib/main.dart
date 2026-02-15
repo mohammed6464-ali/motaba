@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_application_motaba/web%20dashboard/sign_in_dash.dart';
 
 import 'firebase_options.dart'; // 👈 اتأكد الملف موجود في lib
 
@@ -27,7 +28,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
 
       home: kIsWeb
-          ? const DashboardLayout() // لو Web
+          ? const DashboardSignInPage() // لو Web
           : const SplashScreen(),   // لو Mobile
     );
   }

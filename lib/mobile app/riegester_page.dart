@@ -23,12 +23,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController universityIdController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
 
   bool obscurePassword = true;
 
   bool isEmailValid = false;
   bool isPhoneValid = false;
   bool isPasswordValid = false;
+  bool isMobileValid = false;
 
   bool isLoading = false;
 
@@ -62,6 +64,7 @@ final passwordRegex = RegExp(r'^.{6,}$'); // أي حاجة فوق 6 حروف
         "uid": uid,
         "email": emailController.text.trim(),
         "phone": phoneController.text.trim(),
+        "mobile": mobileController.text.trim(), 
         "userType": userType,
         "universityId": userType == "student"
             ? universityIdController.text.trim()
@@ -185,7 +188,7 @@ final passwordRegex = RegExp(r'^.{6,}$'); // أي حاجة فوق 6 حروف
                         _buildNormalField(
                           controller:
                               universityIdController,
-                          hint: "الرقم الجامعي",
+                          hint: "الرقم الأكاديمي",
                           icon:
                               Icons.school_outlined,
                           keyboardType:
@@ -198,8 +201,8 @@ final passwordRegex = RegExp(r'^.{6,}$'); // أي حاجة فوق 6 حروف
                   _buildValidatedField(
                     controller: phoneController,
                     hint:
-                        "رقم الجوال (05xxxxxxxx)",
-                    icon: Icons.phone_outlined,
+                        "رقم الهوية  ",
+                    icon: Icons.numbers_rounded,
                     keyboardType:
                         TextInputType.phone,
                     isValid: isPhoneValid,
@@ -211,11 +214,22 @@ final passwordRegex = RegExp(r'^.{6,}$'); // أي حاجة فوق 6 حروف
                     },
                     validator: (value) {
                       if (!phoneRegex.hasMatch(value ?? "")) {
-                        return "يجب أن يبدأ بـ 05 ويتكون من 10 أرقام";
+                        return "يجب أن يتكون من 8 الي 10 أرقام";
                       }
                       return null;
                     },
                   ),
+const SizedBox(height: 18),
+
+
+
+_buildNormalField(
+  controller: mobileController,
+  hint: "رقم الجوال",
+  icon: Icons.phone_android_outlined,
+  keyboardType: TextInputType.phone,
+),
+
 
                   const SizedBox(height: 18),
 

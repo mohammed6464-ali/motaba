@@ -319,7 +319,7 @@ class _ManageStudentsPageState
                     Expanded(
                       child: buildField(
                           universityIdController,
-                          "الرقم الجامعي"),
+                          "الرقم الأكاديمي"),
                     ),
                   ],
                 ),

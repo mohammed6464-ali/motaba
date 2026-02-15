@@ -1,9 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_motaba/web%20dashboard/manage_rewards_page.dart';
 import 'package:flutter_application_motaba/web%20dashboard/manage_students_page.dart';
 import 'package:flutter_application_motaba/web%20dashboard/manage_supervisors_page.dart';
 import 'package:flutter_application_motaba/web%20dashboard/manage_violations_page.dart';
 import 'package:flutter_application_motaba/web%20dashboard/home.dart';
+import 'package:flutter_application_motaba/web%20dashboard/sign_in_dash.dart';
 import 'package:flutter_application_motaba/web%20dashboard/students_statistics_page.dart';
 
 
@@ -171,9 +173,20 @@ body: Row(
                 color: Colors.red,
               ),
             ),
-            onTap: () {
-              // TODO: Logout Logic
-            },
+            onTap: () async {
+
+  await FirebaseAuth.instance.signOut();
+
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const DashboardSignInPage(),
+    ),
+    (route) => false,
+  );
+
+},
+
           ),
 
           const SizedBox(height: 15),

@@ -10,47 +10,36 @@ class ManageSupervisorsPage extends StatefulWidget {
   const ManageSupervisorsPage({super.key});
 
   @override
-  State<ManageSupervisorsPage> createState() =>
-      _ManageSupervisorsPageState();
+  State<ManageSupervisorsPage> createState() => _ManageSupervisorsPageState();
 }
 
-class _ManageSupervisorsPageState
-    extends State<ManageSupervisorsPage> {
+class _ManageSupervisorsPageState extends State<ManageSupervisorsPage> {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
-
-  final TextEditingController nameController =
-      TextEditingController();
-  final TextEditingController idController =
-      TextEditingController();
-  final TextEditingController searchController =
-      TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController idController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
 
   String? editingDocId;
 
   /// 🔥 حفظ مشرف
   Future<void> saveSupervisor() async {
-    if (nameController.text.isEmpty ||
-        idController.text.isEmpty) return;
+    if (nameController.text.isEmpty || idController.text.isEmpty) return;
 
     try {
       if (editingDocId == null) {
-        await _firestore
-            .collection("supervisors")
-            .add({
+        await _firestore.collection("supervisors").add({
           "name": nameController.text.trim(),
           "id": idController.text.trim(),
-          "createdAt":
-              FieldValue.serverTimestamp(),
+          "mobile": mobileController.text.trim(),
+          "createdAt": FieldValue.serverTimestamp(),
         });
       } else {
-        await _firestore
-            .collection("supervisors")
-            .doc(editingDocId)
-            .update({
+        await _firestore.collection("supervisors").doc(editingDocId).update({
           "name": nameController.text.trim(),
           "id": idController.text.trim(),
+          "mobile": mobileController.text.trim(),
         });
 
         editingDocId = null;
@@ -65,6 +54,8 @@ class _ManageSupervisorsPageState
   void clearFields() {
     nameController.clear();
     idController.clear();
+    mobileController.clear();
+
   }
 
   // ================= IMPORT EXCEL =================
@@ -110,6 +101,7 @@ class _ManageSupervisorsPageState
         importedSupervisors.add({
           "name": row[0]?.value?.toString() ?? "",
           "id": row[1]?.value?.toString() ?? "",
+          "mobile": row.length > 2 ? row[2]?.value?.toString() ?? "" : "",
         });
       }
     }
@@ -178,10 +170,7 @@ class _ManageSupervisorsPageState
                 await _saveImportedSupervisors(supervisors);
                 Navigator.pop(context);
               },
-              child: const Text(
-                "حفظ",
-                style: TextStyle(fontFamily: 'Tajawal'),
-              ),
+              child: const Text("حفظ", style: TextStyle(fontFamily: 'Tajawal')),
             ),
           ],
         );
@@ -190,15 +179,13 @@ class _ManageSupervisorsPageState
   }
 
   Future<void> _saveImportedSupervisors(
-      List<Map<String, dynamic>> supervisors) async {
+    List<Map<String, dynamic>> supervisors,
+  ) async {
     final batch = _firestore.batch();
 
     for (final s in supervisors) {
       final doc = _firestore.collection("supervisors").doc();
-      batch.set(doc, {
-        ...s,
-        "createdAt": FieldValue.serverTimestamp(),
-      });
+      batch.set(doc, {...s, "createdAt": FieldValue.serverTimestamp()});
     }
 
     await batch.commit();
@@ -216,14 +203,11 @@ class _ManageSupervisorsPageState
 
   @override
   Widget build(BuildContext context) {
-
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           const Text(
             "إدارة المشرفين",
             style: TextStyle(
@@ -237,36 +221,26 @@ class _ManageSupervisorsPageState
 
           /// 🔵 كارت إضافة مشرف
           Container(
-            padding:
-                const EdgeInsets.all(25),
+            padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius:
-                  BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: const [
-                BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 10)
+                BoxShadow(color: Colors.black12, blurRadius: 10),
               ],
             ),
             child: Column(
               children: [
-
                 Row(
                   children: [
-                    Expanded(
-                      child: buildField(
-                          nameController,
-                          "اسم المشرف"),
-                    ),
+                    Expanded(child: buildField(nameController, "اسم المشرف")),
                     const SizedBox(width: 15),
-                    Expanded(
-                      child: buildField(
-                          idController,
-                          "الرقم الشخصي"),
-                    ),
+                    Expanded(child: buildField(idController, "رقم الهوية ")),
                   ],
                 ),
+                const SizedBox(height: 15),
+                const SizedBox(height: 15),
+                buildField(mobileController, "رقم الجوال"),
 
                 const SizedBox(height: 25),
 
@@ -275,30 +249,19 @@ class _ManageSupervisorsPageState
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: saveSupervisor,
-                        icon: const Icon(
-                          Icons.person_add,
-                          color: Colors.white,
-                        ),
+                        icon: const Icon(Icons.person_add, color: Colors.white),
                         label: Text(
-                          editingDocId == null
-                              ? "إضافة مشرف"
-                              : "تحديث المشرف",
+                          editingDocId == null ? "إضافة مشرف" : "تحديث المشرف",
                           style: const TextStyle(
                             fontFamily: "Tajawal",
                             color: Colors.white,
                           ),
                         ),
-                        style:
-                            ElevatedButton.styleFrom(
-                          backgroundColor:
-                              const Color(0xFF1D4ED8),
-                          padding:
-                              const EdgeInsets.symmetric(
-                                  vertical: 16),
-                          shape:
-                              RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(14),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1D4ED8),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
@@ -306,11 +269,11 @@ class _ManageSupervisorsPageState
                     const SizedBox(width: 15),
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed:
-                            _pickSupervisorsExcelFile,
+                        onPressed: _pickSupervisorsExcelFile,
                         icon: const Icon(
-                            Icons.upload_file,
-                            color: Colors.white),
+                          Icons.upload_file,
+                          color: Colors.white,
+                        ),
                         label: const Text(
                           "استيراد Excel",
                           style: TextStyle(
@@ -318,17 +281,11 @@ class _ManageSupervisorsPageState
                             color: Colors.white,
                           ),
                         ),
-                        style:
-                            ElevatedButton.styleFrom(
-                          backgroundColor:
-                              const Color(0xFF2F5D5D),
-                          padding:
-                              const EdgeInsets.symmetric(
-                                  vertical: 16),
-                          shape:
-                              RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(14),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2F5D5D),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
@@ -346,147 +303,101 @@ class _ManageSupervisorsPageState
             child: StreamBuilder<QuerySnapshot>(
               stream: _firestore
                   .collection("supervisors")
-                  .orderBy("createdAt",
-                      descending: true)
+                  .orderBy("createdAt", descending: true)
                   .snapshots(),
-              builder:
-                  (context, snapshot) {
-
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
-                  return const Center(
-                    child:
-                        CircularProgressIndicator(),
-                  );
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
                 }
 
-                if (!snapshot.hasData ||
-                    snapshot.data!.docs.isEmpty) {
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return const Center(
                     child: Text(
                       "لا يوجد مشرفين حالياً",
-                      style: TextStyle(
-                          fontFamily:
-                              "Tajawal"),
+                      style: TextStyle(fontFamily: "Tajawal"),
                     ),
                   );
                 }
 
-                final supervisors =
-                    snapshot.data!.docs;
+                final supervisors = snapshot.data!.docs;
 
                 return ListView.builder(
-                  itemCount:
-                      supervisors.length,
-                  itemBuilder:
-                      (context, index) {
-
-                    final doc =
-                        supervisors[index];
-                    final data =
-                        doc.data()
-                            as Map<String,
-                                dynamic>;
+                  itemCount: supervisors.length,
+                  itemBuilder: (context, index) {
+                    final doc = supervisors[index];
+                    final data = doc.data() as Map<String, dynamic>;
 
                     return Container(
-                      margin:
-                          const EdgeInsets
-                                  .only(
-                              bottom: 15),
-                      padding:
-                          const EdgeInsets
-                              .all(20),
-                      decoration:
-                          BoxDecoration(
-                        color:
-                            Colors.white,
-                        borderRadius:
-                            BorderRadius
-                                .circular(
-                                    18),
+                      margin: const EdgeInsets.only(bottom: 15),
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
                         boxShadow: const [
-                          BoxShadow(
-                              color: Colors
-                                  .black12,
-                              blurRadius:
-                                  8)
+                          BoxShadow(color: Colors.black12, blurRadius: 8),
                         ],
                       ),
                       child: Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment
-                                .spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-
                           Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment
-                                    .start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                data["name"] ??
-                                    "",
-                                style:
-                                    const TextStyle(
-                                  fontFamily:
-                                      "Tajawal",
-                                  fontWeight:
-                                      FontWeight
-                                          .bold,
+                                data["name"] ?? "",
+                                style: const TextStyle(
+                                  fontFamily: "Tajawal",
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(
-                                  height: 5),
-                              Text(
-                                "رقم: ${data["id"] ?? ""}",
-                                style:
-                                    const TextStyle(
-                                  fontFamily:
-                                      "Tajawal",
-                                  color:
-                                      Colors
-                                          .black54,
-                                ),
+                              const SizedBox(height: 5),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "رقم الهوية: ${data["id"] ?? ""}",
+                                    style: const TextStyle(
+                                      fontFamily: "Tajawal",
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    "الموبايل: ${data["mobile"] ?? ""}",
+                                    style: const TextStyle(
+                                      fontFamily: "Tajawal",
+                                      color: Colors.black45,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
 
                           Row(
                             children: [
-
                               IconButton(
-                                icon:
-                                    const Icon(
+                                icon: const Icon(
                                   Icons.edit,
-                                  color: Colors
-                                      .orange,
+                                  color: Colors.orange,
                                 ),
                                 onPressed: () {
-                                  nameController
-                                          .text =
-                                      data["name"];
-                                  idController
-                                          .text =
-                                      data["id"];
-                                  editingDocId =
-                                      doc.id;
+                                  nameController.text = data["name"];
+                                  idController.text = data["id"];
+                                  mobileController.text = data["mobile"] ?? "";
+                                  editingDocId = doc.id;
                                 },
                               ),
 
                               IconButton(
-                                icon:
-                                    const Icon(
+                                icon: const Icon(
                                   Icons.delete,
-                                  color:
-                                      Colors.red,
+                                  color: Colors.red,
                                 ),
-                                onPressed:
-                                    () async {
+                                onPressed: () async {
                                   await _firestore
-                                      .collection(
-                                          "supervisors")
-                                      .doc(
-                                          doc.id)
+                                      .collection("supervisors")
+                                      .doc(doc.id)
                                       .delete();
                                 },
                               ),
@@ -505,29 +416,18 @@ class _ManageSupervisorsPageState
     );
   }
 
-  Widget buildField(
-      TextEditingController controller,
-      String hint) {
+  Widget buildField(TextEditingController controller, String hint) {
     return TextField(
       controller: controller,
-      style:
-          const TextStyle(fontFamily: "Tajawal"),
+      style: const TextStyle(fontFamily: "Tajawal"),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle:
-            const TextStyle(
-                fontFamily:
-                    "Tajawal"),
+        hintStyle: const TextStyle(fontFamily: "Tajawal"),
         filled: true,
-        fillColor:
-            const Color(0xFFF3F6FB),
-        border:
-            OutlineInputBorder(
-          borderRadius:
-              BorderRadius.circular(
-                  14),
-          borderSide:
-              BorderSide.none,
+        fillColor: const Color(0xFFF3F6FB),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
       ),
     );

@@ -91,7 +91,7 @@ class _StudentsStatisticsPageState
     // Header Row
     sheet.appendRow([
       'الاسم',
-      'الرقم الجامعي',
+      'الرقم الأكاديمي',
       'النقاط',
       'عدد المكافآت',
       'عدد المخالفات',
@@ -300,7 +300,7 @@ class _StudentsStatisticsPageState
                               ),
                             ),
                             Text(
-                              "رقم جامعي: ${student["id"]}",
+                              "رقم الأكاديمي: ${student["id"]}",
                               style:
                                   const TextStyle(
                                 fontFamily:

@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
+
+
+//motaba123@gmail.com
+// Mm123456#
+// Mm123456#
+
 
 class StudentsListPage extends StatefulWidget {
   const StudentsListPage({super.key});
@@ -94,96 +101,149 @@ class _StudentsListPageState extends State<StudentsListPage> {
   // ================= EXPORT ALL STUDENTS PDF =================
   Future<void> _exportAllStudentsPDF() async {
 
-    final pdf = pw.Document();
+  final pdf = pw.Document();
 
-    pdf.addPage(
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        build: (context) => [
+  final fontData =
+      await rootBundle.load("assets/fonts/Tajawal-Regular.ttf");
+  final ttf = pw.Font.ttf(fontData);
 
-          pw.Text("تقرير الطلاب",
-              style: pw.TextStyle(
-                  fontSize: 20,
-                  fontWeight: pw.FontWeight.bold)),
+  pdf.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      textDirection: pw.TextDirection.rtl,
+      build: (context) => [
 
-          pw.SizedBox(height: 20),
+        pw.Text(
+          "تقرير الطلاب",
+          style: pw.TextStyle(
+            font: ttf,
+            fontSize: 22,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
 
-          ...filteredStudents.map((student) {
+        pw.SizedBox(height: 20),
 
-            return pw.Container(
-              margin: const pw.EdgeInsets.only(bottom: 10),
-              padding: const pw.EdgeInsets.all(10),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(),
-              ),
+        ...filteredStudents.map((student) {
+
+          return pw.Container(
+            margin: const pw.EdgeInsets.only(bottom: 12),
+            padding: const pw.EdgeInsets.all(12),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(),
+            ),
+            child: pw.Directionality(
+              textDirection: pw.TextDirection.rtl,
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
 
-                  pw.Text("الاسم: ${student["name"]}"),
-                  pw.Text("الرقم الجامعي: ${student["universityId"]}"),
-                  pw.Text("النقاط: ${student["points"]}"),
-                  pw.Text("عدد المخالفات: ${(student["violations"] as List).length}"),
-                  pw.Text("عدد المكافآت: ${(student["rewards"] as List).length}"),
+                  pw.Text("الاسم: ${student["name"]}",
+                      style: pw.TextStyle(font: ttf)),
+
+                  pw.Text("الرقم الأكاديمي: ${student["universityId"]}",
+                      style: pw.TextStyle(font: ttf)),
+
+                  pw.Text("النقاط: ${student["points"]}",
+                      style: pw.TextStyle(font: ttf)),
+
+                  pw.Text("عدد المخالفات: ${(student["violations"] as List).length}",
+                      style: pw.TextStyle(font: ttf)),
+
+                  pw.Text("عدد المكافآت: ${(student["rewards"] as List).length}",
+                      style: pw.TextStyle(font: ttf)),
                 ],
               ),
-            );
-          })
-        ],
-      ),
-    );
+            ),
+          );
+        })
+      ],
+    ),
+  );
 
-    await Printing.layoutPdf(
-      onLayout: (format) async => pdf.save(),
-    );
-  }
+  await Printing.layoutPdf(
+    onLayout: (format) async => pdf.save(),
+  );
+}
+
 
   // ================= EXPORT SINGLE STUDENT PDF =================
   Future<void> _exportSingleStudentPDF(Map student) async {
 
-    final pdf = pw.Document();
+  final pdf = pw.Document();
 
-    pdf.addPage(
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        build: (context) => [
+  final fontData =
+      await rootBundle.load("assets/fonts/Tajawal-Regular.ttf");
+  final ttf = pw.Font.ttf(fontData);
 
-          pw.Text("تقرير الطالب",
-              style: pw.TextStyle(
-                  fontSize: 22,
-                  fontWeight: pw.FontWeight.bold)),
+  pdf.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      textDirection: pw.TextDirection.rtl,
+      build: (context) => [
 
-          pw.SizedBox(height: 20),
+        pw.Text(
+          "تقرير الطالب",
+          style: pw.TextStyle(
+            font: ttf,
+            fontSize: 22,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
 
-          pw.Text("الاسم: ${student["name"]}"),
-          pw.Text("الرقم الجامعي: ${student["universityId"]}"),
-          pw.Text("النقاط الحالية: ${student["points"]}"),
+        pw.SizedBox(height: 20),
 
-          pw.SizedBox(height: 20),
+        pw.Text("الاسم: ${student["name"]}",
+            style: pw.TextStyle(font: ttf)),
 
-          pw.Text("المخالفات:",
-              style: pw.TextStyle(
-                  fontWeight: pw.FontWeight.bold)),
+        pw.Text("الرقم الأكاديمي: ${student["universityId"]}",
+            style: pw.TextStyle(font: ttf)),
 
-          ...(student["violations"] as List).map((v) =>
-              pw.Text("- ${v["title"]} (${v["points"]})")),
+        pw.Text("النقاط الحالية: ${student["points"]}",
+            style: pw.TextStyle(
+              font: ttf,
+              fontWeight: pw.FontWeight.bold,
+            )),
 
-          pw.SizedBox(height: 20),
+        pw.SizedBox(height: 20),
 
-          pw.Text("المكافآت:",
-              style: pw.TextStyle(
-                  fontWeight: pw.FontWeight.bold)),
+        pw.Text("المخالفات:",
+            style: pw.TextStyle(
+              font: ttf,
+              fontWeight: pw.FontWeight.bold,
+            )),
 
-          ...(student["rewards"] as List).map((r) =>
-              pw.Text("- ${r["title"]} (+${r["points"]})")),
-        ],
-      ),
-    );
+        pw.SizedBox(height: 10),
 
-    await Printing.layoutPdf(
-      onLayout: (format) async => pdf.save(),
-    );
-  }
+        ...(student["violations"] as List).map((v) =>
+            pw.Text(
+              "- ${v["title"]} (${v["points"]})",
+              style: pw.TextStyle(font: ttf),
+            )),
+
+        pw.SizedBox(height: 20),
+
+        pw.Text("المكافآت:",
+            style: pw.TextStyle(
+              font: ttf,
+              fontWeight: pw.FontWeight.bold,
+            )),
+
+        pw.SizedBox(height: 10),
+
+        ...(student["rewards"] as List).map((r) =>
+            pw.Text(
+              "- ${r["title"]} (+${r["points"]})",
+              style: pw.TextStyle(font: ttf),
+            )),
+      ],
+    ),
+  );
+
+  await Printing.layoutPdf(
+    onLayout: (format) async => pdf.save(),
+  );
+}
 
   // ================= SEARCH =================
   void filterSearch(String value) {
@@ -249,7 +309,7 @@ class _StudentsListPageState extends State<StudentsListPage> {
                       border: InputBorder.none,
                       icon: Icon(Icons.search),
                       hintText:
-                          "بحث باسم الطالب أو الرقم الجامعي",
+                          "بحث باسم الطالب أو الرقم الأكاديمي",
                     ),
                   ),
                 ),
@@ -329,7 +389,7 @@ class _StudentsListPageState extends State<StudentsListPage> {
                     ),
                   ),
                   Text(
-                    "رقم جامعي: ${student["universityId"]}",
+                    "رقم الأكاديمي: ${student["universityId"]}",
                     style: const TextStyle(
                         fontFamily: "Tajawal",
                         color: Colors.black54),
@@ -409,7 +469,7 @@ class _StudentsListPageState extends State<StudentsListPage> {
               const SizedBox(height: 5),
 
               Text(
-                "رقم جامعي: ${student["universityId"]}",
+                "رقم الأكاديمي: ${student["universityId"]}",
                 style: const TextStyle(
                     fontFamily: "Tajawal",
                     color: Colors.black54),
