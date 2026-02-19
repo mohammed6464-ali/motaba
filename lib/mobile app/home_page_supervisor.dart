@@ -612,7 +612,7 @@ Future<void> _confirmAction() async {
           const SizedBox(height: 4),
 
           Text(
-            "الرقم الجامعي: ${student["id"]}",
+            "الرقم الأكاديمي: ${student["id"]}",
             style: const TextStyle(
               fontFamily: "Tajawal",
               color: Colors.black54,
@@ -658,65 +658,101 @@ Future<void> _confirmAction() async {
                 ),
               ),
               onPressed: () async {
+
+  final student = selectedStudentData;
+
   final pdf = pw.Document();
 
-  // 🔥 تحميل الخط العربي
   final fontData =
       await rootBundle.load("assets/fonts/Tajawal-Regular.ttf");
   final ttf = pw.Font.ttf(fontData);
 
+  // 🔥 نجيب كل العمليات الخاصة بالطالب
+  final actionsSnap = await FirebaseFirestore.instance
+      .collection("student_points")
+      .where("studentDocId", isEqualTo: student["idDoc"])
+      //.orderBy("createdAt", descending: true)
+      .get();
+
   pdf.addPage(
-    pw.Page(
+    pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
+      
       textDirection: pw.TextDirection.rtl,
-      build: (pw.Context context) {
-        return pw.Directionality(
-          textDirection: pw.TextDirection.rtl,
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
+      build: (context) => [
 
-              pw.Text(
-                "تقرير الطالب",
-                style: pw.TextStyle(
-                  font: ttf,
-                  fontSize: 22,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-
-              pw.SizedBox(height: 20),
-
-              pw.Text("الاسم: ${student["name"]}",
-                  style: pw.TextStyle(font: ttf)),
-
-              pw.Text("الرقم الجامعي: ${student["id"]}",
-                  style: pw.TextStyle(font: ttf)),
-
-              pw.SizedBox(height: 15),
-
-              pw.Text("المخالفات: ${student["violations"]}",
-                  style: pw.TextStyle(font: ttf)),
-
-              pw.Text("المكافآت: ${student["rewards"]}",
-                  style: pw.TextStyle(font: ttf)),
-
-              pw.Text("إجمالي النقاط: ${student["points"]}",
-                  style: pw.TextStyle(
-                    font: ttf,
-                    fontWeight: pw.FontWeight.bold,
-                  )),
-            ],
+        pw.Text(
+          "تقرير الطالب التفصيلي",
+          style: pw.TextStyle(
+            font: ttf,
+            fontSize: 22,
+            fontWeight: pw.FontWeight.bold,
           ),
-        );
-      },
+        ),
+
+        pw.SizedBox(height: 20),
+
+        pw.Text("الاسم: ${student["name"]}",
+            style: pw.TextStyle(font: ttf)),
+
+        pw.Text("الرقم الأكاديمي: ${student["id"]}",
+            style: pw.TextStyle(font: ttf)),
+
+        pw.Text("إجمالي النقاط الحالية: ${student["points"]}",
+            style: pw.TextStyle(
+              font: ttf,
+              fontWeight: pw.FontWeight.bold,
+            )),
+
+        pw.SizedBox(height: 25),
+
+        pw.Text(
+          "سجل المخالفات والمكافآت:",
+          style: pw.TextStyle(
+            font: ttf,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
+
+        pw.SizedBox(height: 10),
+
+        pw.Table.fromTextArray(
+          cellAlignment: pw.Alignment.centerRight,
+          headerStyle: pw.TextStyle(
+              font: ttf,
+              fontWeight: pw.FontWeight.bold),
+          cellStyle: pw.TextStyle(font: ttf),
+          headers: [
+             "النوع",
+            "اسم الإجراء",
+            "القيمة",
+            "أصدرها",
+            "التاريخ"
+          ],
+          data: actionsSnap.docs.map((doc) {
+            final data = doc.data();
+            final date =
+                (data["createdAt"] as Timestamp)
+                    .toDate();
+
+            return [
+              data["type"],
+              data["itemName"],
+              data["points"].toString(),
+              data["supervisorName"],
+              "${date.year}-${date.month}-${date.day}"
+            ];
+          }).toList(),
+        ),
+      ],
     ),
   );
 
   await Printing.layoutPdf(
     onLayout: (format) async => pdf.save(),
   );
-},
+}
+,
 
               icon: const Icon(Icons.picture_as_pdf),
               label: const Text(

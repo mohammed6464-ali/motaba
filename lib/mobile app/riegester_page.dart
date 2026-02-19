@@ -42,86 +42,122 @@ final passwordRegex = RegExp(r'^.{6,}$'); // أي حاجة فوق 6 حروف
 
 
   // ================= REGISTER FUNCTION =================
+Future<void> registerUser() async {
+  if (!_formKey.currentState!.validate()) return;
 
-  Future<void> registerUser() async {
-    if (!_formKey.currentState!.validate()) return;
+  setState(() {
+    isLoading = true;
+  });
 
-    setState(() {
-      isLoading = true;
-    });
+  try {
 
-    try {
+    final email = emailController.text.trim();
+    final phone = phoneController.text.trim();
+    final mobile = mobileController.text.trim();
+    final universityId = universityIdController.text.trim();
 
-      UserCredential userCredential =
-          await _auth.createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
-      );
+    // 🔎 التحقق من رقم الهوية
+    final phoneCheck = await _firestore
+        .collection("users")
+        .where("phone", isEqualTo: phone)
+        .get();
 
-      String uid = userCredential.user!.uid;
-
-      await _firestore.collection("users").doc(uid).set({
-        "uid": uid,
-        "email": emailController.text.trim(),
-        "phone": phoneController.text.trim(),
-        "mobile": mobileController.text.trim(), 
-        "userType": userType,
-        "universityId": userType == "student"
-            ? universityIdController.text.trim()
-            : null,
-        "createdAt": FieldValue.serverTimestamp(),
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("تم إنشاء الحساب بنجاح",
-              style: TextStyle(fontFamily: "Tajawal")),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const LoginScreen(),
-        ),
-      );
-
-    } on FirebaseAuthException catch (e) {
-
-      String message = "حدث خطأ";
-
-      if (e.code == 'email-already-in-use') {
-        message = "البريد مستخدم بالفعل";
-      } else if (e.code == 'weak-password') {
-        message = "كلمة المرور ضعيفة";
-      } else if (e.code == 'invalid-email') {
-        message = "بريد غير صالح";
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message,
-              style: const TextStyle(fontFamily: "Tajawal")),
-          backgroundColor: Colors.red,
-        ),
-      );
-
-    } catch (e) {
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("حدث خطأ غير متوقع",
-              style: TextStyle(fontFamily: "Tajawal")),
-          backgroundColor: Colors.red,
-        ),
-      );
+    if (phoneCheck.docs.isNotEmpty) {
+      throw Exception("رقم الهوية مسجل بالفعل");
     }
 
-    setState(() {
-      isLoading = false;
+    // 🔎 التحقق من رقم الجوال
+    final mobileCheck = await _firestore
+        .collection("users")
+        .where("mobile", isEqualTo: mobile)
+        .get();
+
+    if (mobileCheck.docs.isNotEmpty) {
+      throw Exception("رقم الجوال مسجل بالفعل");
+    }
+
+    // 🔎 لو طالب نتحقق من الرقم الأكاديمي
+    if (userType == "student") {
+      final uniCheck = await _firestore
+          .collection("users")
+          .where("universityId", isEqualTo: universityId)
+          .get();
+
+      if (uniCheck.docs.isNotEmpty) {
+        throw Exception("الرقم الأكاديمي مسجل بالفعل");
+      }
+    }
+
+    // 🔥 إنشاء الحساب
+    UserCredential userCredential =
+        await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: passwordController.text.trim(),
+    );
+
+    String uid = userCredential.user!.uid;
+
+    await _firestore.collection("users").doc(uid).set({
+      "uid": uid,
+      "email": email,
+      "phone": phone,
+      "mobile": mobile,
+      "userType": userType,
+      "universityId": userType == "student" ? universityId : null,
+      "createdAt": FieldValue.serverTimestamp(),
     });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("تم إنشاء الحساب بنجاح",
+            style: TextStyle(fontFamily: "Tajawal")),
+        backgroundColor: Colors.green,
+      ),
+    );
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LoginScreen(),
+      ),
+    );
+
+  } on FirebaseAuthException catch (e) {
+
+    String message = "حدث خطأ";
+
+    if (e.code == 'email-already-in-use') {
+      message = "البريد مستخدم بالفعل";
+    } else if (e.code == 'weak-password') {
+      message = "كلمة المرور ضعيفة";
+    } else if (e.code == 'invalid-email') {
+      message = "بريد غير صالح";
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message,
+            style: const TextStyle(fontFamily: "Tajawal")),
+        backgroundColor: Colors.red,
+      ),
+    );
+
+  } catch (e) {
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(e.toString().replaceAll("Exception: ", ""),
+            style: const TextStyle(fontFamily: "Tajawal")),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
+
+  setState(() {
+    isLoading = false;
+  });
+}
+
 
   @override
   Widget build(BuildContext context) {

@@ -29,6 +29,8 @@ class _DashboardSignInPageState
 
   bool obscurePassword = true;
   bool isLoading = false;
+  bool obscureSecretCode = true;
+
 
   // ================= SIGN IN FUNCTION =================
 
@@ -236,18 +238,42 @@ class _DashboardSignInPageState
 
                       const SizedBox(height: 18),
 
-                      _buildField(
-                        controller: secretCodeController,
-                        hint: "الرمز السري",
-                        icon: Icons.security,
-                        validator: (value) {
-                          if (value == null ||
-                              value.isEmpty) {
-                            return "أدخل الرمز السري";
-                          }
-                          return null;
-                        },
-                      ),
+                      TextFormField(
+  controller: secretCodeController,
+  obscureText: obscureSecretCode,
+  validator: (value) {
+    if (value == null || value.isEmpty) {
+      return "أدخل الرمز السري";
+    }
+    return null;
+  },
+  decoration: InputDecoration(
+    prefixIcon: const Icon(
+      Icons.security,
+      color: Colors.amber,
+    ),
+    suffixIcon: IconButton(
+      icon: Icon(
+        obscureSecretCode
+            ? Icons.visibility
+            : Icons.visibility_off,
+        color: Colors.amber,
+      ),
+      onPressed: () {
+        setState(() {
+          obscureSecretCode = !obscureSecretCode;
+        });
+      },
+    ),
+    hintText: "الرمز السري",
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide.none,
+    ),
+  ),
+),
 
                       const SizedBox(height: 30),
 

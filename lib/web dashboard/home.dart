@@ -13,7 +13,6 @@ import 'package:printing/printing.dart';
 
 class StudentsListPage extends StatefulWidget {
   const StudentsListPage({super.key});
-
   @override
   State<StudentsListPage> createState() => _StudentsListPageState();
 }
@@ -100,71 +99,104 @@ class _StudentsListPageState extends State<StudentsListPage> {
 
   // ================= EXPORT ALL STUDENTS PDF =================
   Future<void> _exportAllStudentsPDF() async {
-
   final pdf = pw.Document();
 
   final fontData =
       await rootBundle.load("assets/fonts/Tajawal-Regular.ttf");
   final ttf = pw.Font.ttf(fontData);
 
-  pdf.addPage(
-    pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      textDirection: pw.TextDirection.rtl,
-      build: (context) => [
+  for (var student in filteredStudents) {
 
-        pw.Text(
-          "تقرير الطلاب",
-          style: pw.TextStyle(
-            font: ttf,
-            fontSize: 22,
-            fontWeight: pw.FontWeight.bold,
+    // 🔥 نجيب العمليات الحقيقية من فايربيز
+    final actionsSnap = await FirebaseFirestore.instance
+        .collection("student_points")
+        .where("studentUniversityId", isEqualTo: student["universityId"])
+
+        //.orderBy("createdAt", descending: true)
+        .get();
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.symmetric(horizontal: 40, vertical: 60),
+        textDirection: pw.TextDirection.rtl,
+        build: (context) => [
+
+          pw.Text(
+            "تقرير الطالب",
+            style: pw.TextStyle(
+              font: ttf,
+              fontSize: 18,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
-        ),
 
-        pw.SizedBox(height: 20),
+          pw.SizedBox(height: 20),
 
-        ...filteredStudents.map((student) {
+          pw.Text("الاسم: ${student["name"]}",
+              style: pw.TextStyle(font: ttf, fontSize: 12)),
 
-          return pw.Container(
-            margin: const pw.EdgeInsets.only(bottom: 12),
-            padding: const pw.EdgeInsets.all(12),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(),
+          pw.Text("الرقم الأكاديمي: ${student["universityId"]}",
+              style: pw.TextStyle(font: ttf, fontSize: 12)),
+
+          pw.Text("الرصيد الحالي: ${student["points"]}",
+              style: pw.TextStyle(
+                  font: ttf,
+                  fontSize: 12,
+                  fontWeight: pw.FontWeight.bold)),
+
+          pw.SizedBox(height: 25),
+
+          pw.Text(
+            "سجل المخالفات والمكافآت",
+            style: pw.TextStyle(
+              font: ttf,
+              fontSize: 14,
+              fontWeight: pw.FontWeight.bold,
             ),
-            child: pw.Directionality(
-              textDirection: pw.TextDirection.rtl,
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
+          ),
 
-                  pw.Text("الاسم: ${student["name"]}",
-                      style: pw.TextStyle(font: ttf)),
+          pw.SizedBox(height: 10),
 
-                  pw.Text("الرقم الأكاديمي: ${student["universityId"]}",
-                      style: pw.TextStyle(font: ttf)),
+          pw.Table.fromTextArray(
+            headerStyle: pw.TextStyle(
+                font: ttf,
+                fontSize: 11,
+                fontWeight: pw.FontWeight.bold),
+            cellStyle: pw.TextStyle(
+                font: ttf,
+                fontSize: 10),
+            headers: [
+              "النوع",
+              "الإجراء",
+              "القيمة",
+              "أصدرها",
+              "التاريخ"
+            ],
+            data: actionsSnap.docs.map((doc) {
+              final data = doc.data();
+              final date =
+                  (data["createdAt"] as Timestamp).toDate();
 
-                  pw.Text("النقاط: ${student["points"]}",
-                      style: pw.TextStyle(font: ttf)),
-
-                  pw.Text("عدد المخالفات: ${(student["violations"] as List).length}",
-                      style: pw.TextStyle(font: ttf)),
-
-                  pw.Text("عدد المكافآت: ${(student["rewards"] as List).length}",
-                      style: pw.TextStyle(font: ttf)),
-                ],
-              ),
-            ),
-          );
-        })
-      ],
-    ),
-  );
+              return [
+                data["type"] ?? "",
+                data["itemName"] ?? "",
+                data["points"].toString(),
+                data["supervisorName"] ?? "",
+                "${date.year}-${date.month}-${date.day}"
+              ];
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
 
   await Printing.layoutPdf(
     onLayout: (format) async => pdf.save(),
   );
 }
+
 
 
   // ================= EXPORT SINGLE STUDENT PDF =================
@@ -176,17 +208,25 @@ class _StudentsListPageState extends State<StudentsListPage> {
       await rootBundle.load("assets/fonts/Tajawal-Regular.ttf");
   final ttf = pw.Font.ttf(fontData);
 
+  final actionsSnap = await FirebaseFirestore.instance
+      .collection("student_points")
+      .where("studentUniversityId", isEqualTo: student["universityId"])
+
+      //.orderBy("createdAt", descending: true)
+      .get();
+
   pdf.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.symmetric(horizontal: 40, vertical: 60),
       textDirection: pw.TextDirection.rtl,
       build: (context) => [
 
         pw.Text(
-          "تقرير الطالب",
+          "تقرير الطالب التفصيلي",
           style: pw.TextStyle(
             font: ttf,
-            fontSize: 22,
+            fontSize: 18,
             fontWeight: pw.FontWeight.bold,
           ),
         ),
@@ -194,48 +234,60 @@ class _StudentsListPageState extends State<StudentsListPage> {
         pw.SizedBox(height: 20),
 
         pw.Text("الاسم: ${student["name"]}",
-            style: pw.TextStyle(font: ttf)),
+            style: pw.TextStyle(font: ttf, fontSize: 12)),
 
         pw.Text("الرقم الأكاديمي: ${student["universityId"]}",
-            style: pw.TextStyle(font: ttf)),
+            style: pw.TextStyle(font: ttf, fontSize: 12)),
 
-        pw.Text("النقاط الحالية: ${student["points"]}",
+        pw.Text("الرصيد الحالي: ${student["points"]}",
             style: pw.TextStyle(
               font: ttf,
+              fontSize: 12,
               fontWeight: pw.FontWeight.bold,
             )),
 
-        pw.SizedBox(height: 20),
+        pw.SizedBox(height: 25),
 
-        pw.Text("المخالفات:",
-            style: pw.TextStyle(
-              font: ttf,
-              fontWeight: pw.FontWeight.bold,
-            )),
+        pw.Text(
+          "تفاصيل السجل",
+          style: pw.TextStyle(
+            font: ttf,
+            fontSize: 14,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
 
         pw.SizedBox(height: 10),
 
-        ...(student["violations"] as List).map((v) =>
-            pw.Text(
-              "- ${v["title"]} (${v["points"]})",
-              style: pw.TextStyle(font: ttf),
-            )),
-
-        pw.SizedBox(height: 20),
-
-        pw.Text("المكافآت:",
-            style: pw.TextStyle(
+        pw.Table.fromTextArray(
+          headerStyle: pw.TextStyle(
               font: ttf,
-              fontWeight: pw.FontWeight.bold,
-            )),
+              fontSize: 11,
+              fontWeight: pw.FontWeight.bold),
+          cellStyle: pw.TextStyle(
+              font: ttf,
+              fontSize: 10),
+          headers: [
+            "النوع",
+            "الإجراء",
+            "القيمة",
+            "أصدرها",
+            "التاريخ"
+          ],
+          data: actionsSnap.docs.map((doc) {
+            final data = doc.data();
+            final date =
+                (data["createdAt"] as Timestamp).toDate();
 
-        pw.SizedBox(height: 10),
-
-        ...(student["rewards"] as List).map((r) =>
-            pw.Text(
-              "- ${r["title"]} (+${r["points"]})",
-              style: pw.TextStyle(font: ttf),
-            )),
+            return [
+              data["type"] ?? "",
+              data["itemName"] ?? "",
+              data["points"].toString(),
+              data["supervisorName"] ?? "",
+              "${date.year}-${date.month}-${date.day}"
+            ];
+          }).toList(),
+        ),
       ],
     ),
   );
